@@ -8,7 +8,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -39,7 +38,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.calyrsoft.ucbp1.navigation.AppNavigation
@@ -74,7 +72,6 @@ class MainActivity : ComponentActivity() {
                     }
             }
 
-            //AppNavigation(navigationViewModel)
             MainApp(navigationViewModel)
         }
     }
@@ -119,7 +116,7 @@ class MainActivity : ComponentActivity() {
                 )
             }
         ) {
-            innnerPadding -> AppNavigation(
+                innnerPadding -> AppNavigation(
             navController = navController,
             navigationViewModel = navigationViewModel,
             modifier = Modifier.padding(innnerPadding))
@@ -137,12 +134,13 @@ class MainActivity : ComponentActivity() {
         val currentDestination = navBackStackEntry?.destination
         val notShowTopBar =
             (currentDestination?.route?.startsWith(Screen.MovieDetail.route) == true) ||
-            (currentDestination?.route?.startsWith(Screen.Atulado.route) == true)
+                    (currentDestination?.route?.startsWith(Screen.Atulado.route) == true)
         val navigationDrawerItems = listOf(
             NavigationDrawer.Profile,
             NavigationDrawer.Dollar,
             NavigationDrawer.Movie,
-            NavigationDrawer.Github
+            NavigationDrawer.Github,
+            NavigationDrawer.RealTime //AÑADIDO
         )
         val drawerState =
             rememberDrawerState(
@@ -157,70 +155,67 @@ class MainActivity : ComponentActivity() {
                 modifier = Modifier
             )
         } else {
-        ModalNavigationDrawer(
-            drawerState = drawerState,
-            drawerContent = {
-                ModalDrawerSheet(
-                    modifier = Modifier.width(256.dp)
-                ) {
-                    Box(
-                        modifier = Modifier.width(256.dp),
-                        contentAlignment = Alignment.Center
+            ModalNavigationDrawer(
+                drawerState = drawerState,
+                drawerContent = {
+                    ModalDrawerSheet(
+                        modifier = Modifier.width(256.dp)
                     ) {
+                        Box(
+                            modifier = Modifier.width(256.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
 
-                        Image(
-                            modifier = Modifier.width(120.dp),
-                            painter = painterResource(
-                                id =
-                                    R.drawable.ic_launcher_background
-                            ),
-                            contentDescription = "Logo",
-                        )
-                        Image(
-                            painter = painterResource(
-                                id =
-                                    R.drawable.ic_launcher_foreground
-                            ),
-                            contentDescription = "Logo",
-                            modifier = Modifier.padding(16.dp)
-                        )
-                    }
-                    navigationDrawerItems.forEach { item ->
-                        val isSelected = currentDestination?.route == item.route
-                        NavigationDrawerItem(
-                            icon = {
-                                Icon(
-                                    imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
-                                    contentDescription = item.label
-                                )
-                            },
-                            label = { Text(item.label) },
-                            selected = isSelected,
-                            onClick = {
-                                navController.navigate(item.route) {
-                                    launchSingleTop = true
-                                    restoreState = true
-                                    popUpTo(
-                                        navController.graph.startDestinationId
-                                    ) {
-                                        saveState = true
+                            Image(
+                                modifier = Modifier.width(120.dp),
+                                painter = painterResource(
+                                    id =
+                                        R.drawable.ic_launcher_background
+                                ),
+                                contentDescription = "Logo",
+                            )
+                            Image(
+                                painter = painterResource(
+                                    id =
+                                        R.drawable.ic_launcher_foreground
+                                ),
+                                contentDescription = "Logo",
+                                modifier = Modifier.padding(16.dp)
+                            )
+                        }
+                        navigationDrawerItems.forEach { item ->
+                            val isSelected = currentDestination?.route == item.route
+                            NavigationDrawerItem(
+                                icon = {
+                                    Icon(
+                                        imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
+                                        contentDescription = item.label
+                                    )
+                                },
+                                label = { Text(item.label) },
+                                selected = isSelected,
+                                onClick = {
+                                    navController.navigate(item.route) {
+                                        launchSingleTop = true
+                                        restoreState = true
+                                        popUpTo(
+                                            navController.graph.startDestinationId
+                                        ) {
+                                            saveState = true
+                                        }
+                                    }
+                                    coroutineScope.launch {
+                                        drawerState.close()
                                     }
                                 }
-                                coroutineScope.launch {
-                                    drawerState.close()
-                                }
-                            }
-                        )
+                            )
+                        }
                     }
                 }
+            ) {
+                NavigationDrawerHost(coroutineScope, drawerState, navigationViewModel, navController)
             }
-        ) {
-            NavigationDrawerHost(coroutineScope, drawerState, navigationViewModel, navController)
-        }
 
-    }
+        }
     }
 }
-
-
-

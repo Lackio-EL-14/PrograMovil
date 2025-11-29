@@ -10,4 +10,5 @@ sealed class Screen(val route: String) {
     object PopularMovies: Screen("popularMovies")
     object MovieDetail: Screen("movieDetail")
     object Atulado: Screen("atulado")
+    object RealTime: Screen("realtime")
 }

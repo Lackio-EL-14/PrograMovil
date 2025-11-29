@@ -15,6 +15,7 @@ import com.calyrsoft.ucbp1.features.movie.domain.model.MovieModel
 import com.calyrsoft.ucbp1.features.movie.presentation.MovieDetailScreen
 import com.calyrsoft.ucbp1.features.movie.presentation.PopularMoviesScreen
 import com.calyrsoft.ucbp1.features.profile.application.ProfileScreen
+import com.calyrsoft.ucbp1.features.realtime.ui.RealTimeScreen
 import com.calyrsoft.ucbp1.features.webview.presentation.AtuladoScreen
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.encodeToString
@@ -53,7 +54,7 @@ fun AppNavigation(navigationViewModel: NavigationViewModel, modifier: Modifier, 
 
     NavHost(
         navController = navController,
-        startDestination = Screen.Atulado.route,
+        startDestination = Screen.Home.route,
         modifier = modifier
     ) {
         composable(Screen.Github.route) {
@@ -70,6 +71,10 @@ fun AppNavigation(navigationViewModel: NavigationViewModel, modifier: Modifier, 
 
         composable(Screen.Dollar.route) {
             DollarScreen()
+        }
+
+        composable(Screen.RealTime.route) { //AÑADIDO
+            RealTimeScreen()
         }
 
         composable(Screen.PopularMovies.route) {
